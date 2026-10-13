@@ -35,22 +35,27 @@ installing anything, run `npx skills add Jianhua-Wang/mertskills --list`.
 
 ## Update
 
-`update` pulls the latest version from GitHub, so a change reaches other
-machines only after it is pushed. Claude Code and Codex share one copy, so one
-update covers both.
+Updates come from GitHub, so a change reaches other machines only after it is
+pushed. Claude Code and Codex share one copy, so one update covers both.
+
+To update every skill from this repo, run the install command again:
+
+```bash
+npx skills add Jianhua-Wang/mertskills --skill '*' -g -a claude-code -a codex -y
+```
+
+It replaces each installed skill with the version on GitHub and installs any
+skill added to the repo since. Edits made to an installed copy are lost.
+
+To update one skill:
 
 ```bash
 npx skills update slide-studio -g
 ```
 
-To update every installed skill at once:
-
-```bash
-npx skills update -g
-```
-
-`update` only touches skills that `npx skills add` installed. Add a new skill
-from this repo with `add` first.
+`npx skills update -g` with no name updates every global skill on the machine,
+including skills from other repos. It does not install skills that are new to
+this repo.
 
 ## Developing a skill
 
@@ -70,7 +75,8 @@ ln -s ~/mertskills/slide-studio ~/.codex/skills/slide-studio
 ```
 
 A linked skill updates with `git pull`, not `npx skills update`. Don't install
-the same skill both ways on one machine.
+the same skill both ways on one machine: the install command repoints the link
+at its own copy, so edits in the clone stop taking effect.
 
 ## Requirements
 
