@@ -1,0 +1,160 @@
+{
+ "categorical": {
+  "own-1": {
+   "colors": ["#B45F3D", "#355C7D", "#8C949C"],
+   "source": "terracotta, blue, grey used in an earlier manuscript",
+   "colour_blind_distance": 12.5
+  },
+  "okabe-ito": {
+   "colors": ["#0072B2", "#D55E00", "#009E73", "#CC79A7", "#E69F00", "#56B4E9"],
+   "source": "Okabe and Ito colour-blind-safe set",
+   "colour_blind_distance": 7.6
+  },
+  "red-grey-blue": {
+   "colors": ["#D02030", "#2070B0", "#B0B0B0"],
+   "source": "Plottie, 35 published figures, e.g. BMC Bioinformatics, BMC Cancer",
+   "colour_blind_distance": 19.9
+  },
+  "soft-red-blue": {
+   "colors": ["#D03030", "#3060D0", "#B0B0B0"],
+   "source": "Plottie, 5 published figures, e.g. Advanced Materials, Cell Metabolism",
+   "colour_blind_distance": 20.5
+  },
+  "orange-grey-blue": {
+   "colors": ["#FF8010", "#2070B0", "#B0B0B0"],
+   "source": "Plottie, 7 published figures, e.g. Advanced Materials, Nature",
+   "colour_blind_distance": 15.5
+  },
+  "purple-amber": {
+   "colors": ["#800080", "#FFA000", "#808080"],
+   "source": "Plottie, 5 published figures, e.g. American Journal of Human Genetics, Cell",
+   "colour_blind_distance": 19.9
+  },
+  "warm-trio": {
+   "colors": ["#D02030", "#2070B0", "#FF8010"],
+   "source": "Plottie, 59 published figures, e.g. ACS Nano, Advanced Energy Materials",
+   "colour_blind_distance": 18.6
+  },
+  "earth-trio": {
+   "colors": ["#E06000", "#20A070", "#7070B0"],
+   "source": "Plottie, 10 published figures, e.g. Cell, Genome Biology",
+   "colour_blind_distance": 10.9
+  },
+  "pastel-trio": {
+   "colors": ["#FF9060", "#60C0A0", "#90A0D0"],
+   "source": "Plottie, 16 published figures, e.g. BMC Bioinformatics, BMC Medicine",
+   "colour_blind_distance": 9.3
+  },
+  "sky-coral": {
+   "colors": ["#E05040", "#30A0E0", "#30D070"],
+   "source": "Plottie, 7 published figures, e.g. BMC Bioinformatics, BMC Cancer",
+   "colour_blind_distance": 12.1
+  },
+  "navy-crimson-4": {
+   "colors": ["#A00020", "#F07040", "#303090", "#70B0D0"],
+   "source": "Plottie, 4 published figures, e.g. Genome Medicine, Nature Communications",
+   "colour_blind_distance": 18.8
+  },
+  "blue-brick-4": {
+   "colors": ["#D03020", "#FF9060", "#4070B0", "#90C0E0"],
+   "source": "Plottie, 6 published figures, e.g. Advanced Materials, American Journal of Human Genetics",
+   "colour_blind_distance": 17.2
+  },
+  "deep-pairs-4": {
+   "colors": ["#A00020", "#F0A080", "#0070B0", "#90C0E0"],
+   "source": "Plottie, 2 published figures, e.g. Nature, Nature Medicine",
+   "colour_blind_distance": 13.3
+  },
+  "orange-blue-4": {
+   "colors": ["#FF8010", "#FFC080", "#2070B0", "#B0C0F0"],
+   "source": "Plottie, 6 published figures, e.g. Cell, Cell Stem Cell",
+   "colour_blind_distance": 12.4
+  },
+  "amber-teal-4": {
+   "colors": ["#FF8000", "#FFC070", "#2080B0", "#A0D0E0"],
+   "source": "Plottie, 5 published figures, e.g. Cell Reports Physical Science, Genome Biology",
+   "colour_blind_distance": 11.7
+  },
+  "office-4": {
+   "colors": ["#4070C0", "#F08030", "#FFC000", "#A0A0A0"],
+   "source": "Plottie, 4 published figures, e.g. Social Science & Medicine, Teaching and Teacher Education",
+   "colour_blind_distance": 13.3
+  },
+  "soft-4": {
+   "colors": ["#50B0F0", "#00A070", "#E0A000", "#D080A0"],
+   "source": "Plottie, 5 published figures, e.g. Cell Metabolism, Current Biology",
+   "colour_blind_distance": 8.0
+  },
+  "bright-5": {
+   "colors": ["#D06000", "#50B0F0", "#00A070", "#E0A000", "#D080A0"],
+   "source": "Plottie, 9 published figures, e.g. Cell Discovery, Cell Reports",
+   "colour_blind_distance": 8.0
+  },
+  "deep-5": {
+   "colors": ["#D06000", "#0070B0", "#00A070", "#E0A000", "#D080A0"],
+   "source": "Plottie, 3 published figures, e.g. Cell Discovery, Nature Biotechnology",
+   "colour_blind_distance": 8.0
+  },
+  "vivid-5": {
+   "colors": ["#800080", "#FF9000", "#2090FF", "#008000", "#B0B0B0"],
+   "source": "Plottie, 2 published figures, e.g. Current Biology, Nature Machine Intelligence",
+   "colour_blind_distance": 14.2
+  }
+ },
+ "sequential": {
+  "reds": {
+   "colors": ["#FFE0D0", "#FF9070", "#E03020", "#A01010"],
+   "source": "Plottie, 10 published figures, e.g. Cell, Cell Stem Cell"
+  },
+  "greens": {
+   "colors": ["#E0F0E0", "#A0E0A0", "#40B060", "#007030"],
+   "source": "Plottie, 5 published figures, e.g. BMC Medicine, Cell Host & Microbe"
+  },
+  "sky": {
+   "colors": ["#D0E0F0", "#80C0F0", "#30A0E0", "#206090"],
+   "source": "Plottie, 2 published figures, e.g. Nature, Nature Physics"
+  },
+  "teal-navy": {
+   "colors": ["#FFFFFF", "#B0E0E0", "#4080B0", "#105090"],
+   "source": "Plottie, 2 published figures, e.g. Genome Biology"
+  },
+  "fire": {
+   "colors": ["#FFD000", "#FFA000", "#FF4000", "#900000"],
+   "source": "Plottie, 3 published figures, e.g. BMC Medicine, Current Biology"
+  },
+  "ld-blues": {
+   "colors": ["#C9D3DE", "#9FBBD6", "#6A9AC8", "#3873AE", "#123F75"],
+   "source": "house LD scale for locus zoom"
+  },
+  "viridis": {
+   "colors": ["#440154", "#3B528B", "#21918C", "#5EC962", "#FDE725"],
+   "source": "matplotlib; use the full map by name"
+  }
+ },
+ "diverging": {
+  "blue-white-red": {
+   "colors": ["#0070B0", "#90C0E0", "#FFFFFF", "#F0A080", "#D00020"],
+   "source": "Plottie, 2 published figures, e.g. BMC Bioinformatics, Microbiome"
+  },
+  "navy-white-crimson": {
+   "colors": ["#303090", "#90C0E0", "#FFFFFF", "#F0A080", "#A00020"],
+   "source": "Plottie, 2 published figures, e.g. Nature, Nature Communications"
+  },
+  "navy-white-brick": {
+   "colors": ["#303090", "#70B0D0", "#FFFFFF", "#F07040", "#A00020"],
+   "source": "Plottie, 2 published figures, e.g. Cell Reports, Neuron"
+  },
+  "steel-white-coral": {
+   "colors": ["#4070B0", "#90C0E0", "#FFFFFF", "#FF9060", "#D03020"],
+   "source": "Plottie, 3 published figures, e.g. Cell Discovery, Microbiome"
+  },
+  "ink-white-rust": {
+   "colors": ["#003060", "#4090C0", "#FFFFFF", "#D06050", "#A00020"],
+   "source": "Plottie, 2 published figures, e.g. BMC Bioinformatics, Developmental Cell"
+  },
+  "blue-cream-red": {
+   "colors": ["#4070B0", "#90C0E0", "#FFFFC0", "#FF9060", "#D03020"],
+   "source": "Plottie, 8 published figures, e.g. Advanced Materials, Cell Discovery"
+  }
+ }
+}

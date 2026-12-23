@@ -1,166 +1,130 @@
 ---
 name: figure-forge
-description: Boss's standards and workflow for building publication-quality (high-tier journal) scientific figures with matplotlib — one unified semantic palette across every panel, journal typography, PNG-while-debugging / PDF-only-after-lock discipline, statistical honesty on lattice-valued and length-confounded data, legibility-first panels that must be understandable at a glance, and keeping figure legends + in-text numbers in exact sync with the panel-input data. Use whenever creating, refining, or finalizing any manuscript figure or its legend/results text.
+description: Boss's standards and tools for publication-quality scientific figures in matplotlib. Decides each panel's message before its chart type, draws clean panels with nothing hidden, composes compact multi-panel figures with aligned letters, checks colour blindness and layout by script, and has ready-made Manhattan and locus zoom plots with fine-mapping credible sets as hollow circles. Use whenever creating, refining, composing or finalizing a manuscript figure, panel, or its legend — 画图 / 论文图 / 组图 / 改图 / 配色 / Manhattan / 曼哈顿图 / locus zoom / LocusZoom / regional plot / credible set / fine-mapping 图.
 ---
 
-# Figure Forge — Boss's requirements
+# Figure Forge
 
-How Boss wants scientific figures built for high-tier journals. The method is
-concrete and checkable, so a figure is right by construction, not by taste.
+Scientific figures for high-tier journals. This skill is self-contained: for
+manuscript figures use its rules, palettes and scripts, not those of general
+chart or dashboard skills.
 
-## Operating rules (always)
+Figure text and code are in **English**. Talk to Boss in **Chinese**.
 
-- **Language:** all figure text, axis labels, code, and docs in **English**;
-  talk to Boss in **Chinese**; address him as **Boss**.
-- **One shared style module per manuscript.** Every panel of every figure
-  imports its palette, typography, and helpers from that one module, so a colour,
-  a font size, and a reference-line style mean the same thing everywhere. Start
-  from `references/style_template.py`.
-- **Data may live on remote compute** and may not be reproducible locally. Use
-  the host and project root from the active project context; ask Boss if either
-  is missing. Draw figures from **pre-extracted panel-input CSVs** (e.g.
-  `02_plotting_data/panel_inputs/`). If a panel needs new data, regenerate it on
-  remote compute first; never fabricate or approximate.
+## 1. Message first, chart second
 
-## 0. The non-negotiables
+Before any code, write one line per panel and show Boss:
 
-These are the standards Boss judges a figure by. Violating any one makes it wrong.
+| Panel | Message (one sentence) | What must stand out | Chart and why |
+|---|---|---|---|
 
-1. **High-tier-journal professional quality** — clean, deliberate, nothing decorative.
-2. **Unified palette** — a colour means the *same thing* in every panel of every
-   figure. Never recolour a series between panels; never let two semantic families
-   share a hue.
-3. **Balanced proportions & controlled gaps** — panel sizes, whitespace, and the
-   gaps between subplots are designed, not left to defaults.
-4. **The key point is highlighted; controls recede** — the subject of the paper
-   carries the strongest colour; control/reference series are neutral grey.
-5. **Every panel must be understandable at a glance.** If Boss can't read what a
-   panel says, it has failed — **redesign it, don't defend it.** (This is how the
-   Fig S1b dumbbell replaced an unreadable point array.)
-6. **PNG only while iterating; PDF only after the figure is locked.** Do not emit
-   PDFs during the debug phase.
-7. **Numbers must match the data the figure is drawn from.** Every value in the
-   text and legend is verified against the exact panel-input file — never quoted
-   from memory or from a stale earlier package.
+- The message is a finding or comparison, not a topic: "Method A finds smaller
+  sets", not "set sizes".
+- Choose the chart, scale, order, colour and size that make the highlighted thing
+  the first thing seen. If the usual chart hides it, choose another.
+- A panel with two messages becomes two panels. A panel with none is dropped.
+- When the request already fixes the panel and its message, state the line and go on.
 
-## 1. Per-figure workflow
+## 2. Workflow
 
-Run these in order. Boss expects the logic discussed *before* pixels are polished.
+1. Agree the panel table above.
+2. Get the data. Draw from saved panel-input tables, such as
+   `panel_inputs/fig2a.tsv`. If they need remote compute, extract them there
+   first. Never invent, simulate or approximate a value.
+3. Copy `scripts/figstyle.py` (and `scripts/gwas_plots.py` if needed) beside the
+   figure scripts. If the project already has a style module, use that one. Set
+   its palette block.
+4. Write **one function per panel** that draws into the axes it is given. Render
+   each panel alone until its message is clear.
+5. Compose (section 5).
+6. `save_png` runs `audit`, which reports covered data, overlapping or cut text,
+   tiny text, thin axes and large blanks. Fix what it reports, then open the PNG
+   and look. The audit cannot judge whether the message is clear.
+7. Show Boss PNGs until he says 定稿. Only then `save_final` (PNG + PDF).
+8. Update the legend, in-text numbers and `Fig. Nx` references (section 7), then
+   `add_worklog` on the botnote task and mark it done.
 
-1. **Discuss the logic / story.** What is each panel's job (magnitude, identity,
-   polarity, a distance profile, a single headline)? Agree the panel list and what
-   each one claims before building. Sometimes the honest answer changes the chart
-   type or the statistic.
-2. **Design the panels & layout.** Decide the grid, proportions, and which series
-   is the subject vs the control.
-3. **Regenerate data if needed** (on the server) — some panels need fresh extracts.
-4. **Build** with the shared style module.
-5. **Iterate in PNG.** Render, *look at it* (label collisions, geometry, overflow),
-   adjust. Show Boss PNGs.
-6. **Boss locks** ("定稿 / done").
-7. **Export PDF** with `save_final` (writes png + pdf side by side).
-8. **Sync the docs** — rewrite the legend for the final panel structure and update
-   every in-text number and `Fig. Nx` reference (see §6).
-9. **Record in botnote** — worklog via `add_comment`, then mark the task `done`.
+`scripts/example.py` is a complete worked figure; `assets/example_figure.png` is
+what it draws.
 
-## 2. The shared style system
+## 3. Every panel
 
-### Palette — two semantic families that never share a hue
-- Pick colour **last**, after the form. Assign categorical hues in a **fixed
-  order, never cycled**.
-- Encode the manuscript's subject with the strongest colour; make **control series
-  neutral grey (zero chroma)** so they recede.
-- Give every series a **non-colour secondary cue** (line style or marker shape) —
-  e.g. hue = one factor, dash = another (a 2×2 encoding) — so identity survives
-  colour-blindness, grayscale printing, and forced-colours mode.
-- **Validate the palette; do not eyeball CVD.** Run the dataviz validator
-  (`scripts/validate_palette.js "<hex,…>" --mode light`, then `--mode dark`).
-  Fix any FAIL before continuing.
+- **Nothing is hidden.** No text, key or marker sits on data, and important marks
+  are drawn last. For crowded points, make them smaller, order them so that the
+  subject is on top, or change the chart. Keys go in an empty corner or beside
+  the panel.
+- **Axes are solid:** 1 pt spines and ticks in dark ink. Only left and bottom
+  spines, no gridlines.
+- **No small explanatory text by default.** No notes, sample sizes, P values,
+  method names or takeaways written inside the panel; they go in the legend. Keep
+  only axis labels, category names, keys, and names of things the text discusses.
+  Add more only when Boss asks or the panel cannot be read without it.
+- **Shortest clear label.** "Fold enrichment", not "Fold enrichment vs. genome
+  background". Percent axes show %.
+- **Subject strong, controls grey.**
+- **Text is dark ink,** never a series colour.
+- Threshold and zero lines all use `reference_line`.
+- Text 7–8 pt at printed size. Nature allows 5–7 pt: `apply_rc(7, 6)`.
+- If Boss cannot tell what a panel says, redesign it; don't explain it.
 
-### Ink — text never wears a series colour
-- Values, axis labels, tick labels, and legends stay in ink tokens
-  (`INK` / `INK_SECONDARY` / `INK_MUTED`); the coloured mark beside them carries
-  identity. A number is never printed in a data colour.
+## 4. Colour
 
-### Typography & axes
-- **Arial-first** font stack. On macOS this matters: Helvetica ships as `.ttc`
-  collections matplotlib can't pull a bold face from, so `fontweight="bold"`
-  silently renders regular; Arial ships a real `Arial Bold.ttf`.
-- Journal scale: **8 pt labels/titles, 7 pt ticks**, hairline **0.7 pt** spines.
-- **Drop the top and right spines. No gridlines by default** (`clean_axis`).
-- **Panel letters:** bold lowercase (`a`, `b`, …), column-aligned to the group's
-  true left edge (outer edge of tick labels/titles), each hugging the top of its
-  own panel.
+- One colour means one thing in the whole paper. Two unrelated things never share one.
+- Take colours from `assets/palettes.json`; look at `assets/palettes.png` first.
+  It holds 20 categorical, 7 sequential and 6 diverging palettes, most collected
+  from published figures in Plottie. Offer Boss two or three that suit the
+  message when the paper has no palette yet.
+- Categories: distinct hues. Ordered values: one hue, light to dark. Values around
+  a midpoint: diverging, with the neutral colour exactly at that midpoint.
+- Check the colours used together:
+  `python scripts/check_palette.py "#B45F3D,#355C7D,#8C949C"` or `--name bright-5`.
+  Fix every FAIL. For a WARN, add a marker shape, dash or direct label.
+- More than six categories: group, facet or label directly instead of adding hues.
 
-### Reference / guide lines — dashed, muted, thin, on top
-Every zero-line, threshold, or reference marker uses the **same** convention so it
-reads as "guide, not data", and sits *above* the marks it annotates:
-```python
-ax.axhline(0, color=S.INK_MUTED, lw=0.7, ls=(0, (3, 2)), zorder=5)
-```
+## 5. Composing a multi-panel figure
 
-## 3. Statistical honesty
+Every panel must first work alone. Then lay out the whole figure:
 
-The statistic must not lie about the data. Recurring traps and the fixes Boss expects:
+- **Redraw, don't paste.** Call the panel functions on the axes of one figure at
+  its final size (`new_figure("double", 165)`). Never assemble PNGs or scale
+  finished panels: text and lines would end up different sizes.
+- **Proportions are free.** A panel's stand-alone shape does not carry over. Give
+  each the shape its data needs here: long series wide, a few categories narrow,
+  many rows tall, the main result largest. Set them with
+  `grid(fig, width_ratios, height_ratios)`, and let panels span rows or columns.
+- **Full and compact.** Panels fill the rectangle, with even gaps just large
+  enough for labels. For a blank area, first change ratios, then rearrange, then
+  reduce the figure height. Do not fill it with decoration.
+- **Re-check each message** after resizing: tick count, point size and key position
+  often need to change.
+- **Align.** Panels in a row share top and bottom edges, panels in a column share
+  left edges, unless spanning.
+- **Letters last.** `panel_letters(fig, {"a": ax1, "b": [ax2, ax3], ...})` puts
+  letters of one row at exactly the same height and letters of one column at the
+  same x. Bold, lowercase.
+- Small multiples share scales, one axis label and one key.
+- Nature widths are 89, 120–136 and 183 mm. For another journal, look up its
+  guide and pass the width in mm.
 
-- **Lattice-valued per-unit metrics** (density = k/L, counts over a fixed length):
-  values snap to a coarse per-unit lattice, and the **median locks to a lattice
-  point and can invert or wrong-sign the true ordering**. Use **bootstrap means +
-  paired t-test**, not boxplot medians / Wilcoxon. If the artifact is important,
-  *show* it in a supplementary panel (mean vs median dumbbell) and justify the
-  method in the legend.
-- **Unequal interval lengths** (windows of 50 vs 51 vs 101 bp): a raw per-unit
-  total is confounded by length and can hide or flip the trend. **Normalize
-  (per bp, or % vs a reference window) before comparing**; keep the raw view in a
-  supplement to show why normalization was needed.
-- **Multiple comparisons:** Bonferroni-correct, and draw significance stars from
-  the **corrected** p-value.
-- **Draw the uncertainty, don't just summarize it.** A bootstrap distribution can
-  be rendered as a box (its shape), not only as an interval.
-- **Pairing:** when the same unit is measured in several conditions, resample over
-  units (rows) to keep the pairing intact.
+## 6. Manhattan and locus zoom
 
-## 4. Legibility & labels
+Use `scripts/gwas_plots.py`; read `references/gwas-plots.md` before the first one.
+Boss's locus zoom: points at −log10(P) coloured by r² with the lead, the lead as a
+red star, and fine-mapping **credible sets as hollow circles on those same points**,
+never as a separate track.
 
-- **Shortest unambiguous label wins.** "Fold enrichment" not "Fold enrichment vs.
-  genome background"; "Distance from TSS (bp)" not "…from corrected TSS (bp)";
-  "Density" (with a `PercentFormatter` on the ticks) rather than a verbose unit.
-- A **relative-% axis gets `PercentFormatter`** so a reader never mistakes a
-  relative-% scale for an absolute quantity.
-- A row of small multiples shares **one centered axis label**, not three copies.
-- **Design the gaps.** Use a `subgridspec` to control the spacing of one pair of
-  panels in isolation when a global `hspace`/`wspace` would disturb the rest.
+## 7. Honest data, synced text
 
-## 5. Export discipline
+- Show uncertainty where the claim depends on it, and say in the legend what it is.
+- Choose the statistic from the data: distribution, ties, pairing, dependence and
+  sample size. Keep pairs paired. Correct for multiple tests, and draw stars only
+  from corrected P values. Compare units of unequal size only after normalizing.
+- Say in the legend when an axis is cut or capped, or points are left out.
+- After locking, recompute every number and N in the legend and text from the
+  panel-input tables. Panels with different filters have different N.
+- Update every `Fig. Nx` reference when panels move.
+- Drafts go in `draft/`. Ask Boss before replacing a final figure.
 
-- `save_png(fig, path)` during the debug phase; **`save_final(fig, stem)`** once
-  locked — it writes both `.png` (preview) and `.pdf` (vector) beside each other.
-- `apply_rc` sets **`pdf.fonttype = 42`** so text embeds as editable TrueType
-  (what journals ask for), not outlines.
-- **Never overwrite the original packaged figures without asking.** Drafts go to a
-  `draft/` directory; promoting them over `main/` / `supplementary/` is Boss's call.
+## Before locking
 
-## 6. Keep the docs in sync
-
-After a figure is locked, the prose must follow it — this is part of "done":
-
-- **Rewrite the legend** for the final panel structure (panel letters, what each
-  shows, the statistic, the N, the table links).
-- **Re-map every `Fig. Nx` reference** in the results text when panels move
-  (e.g. old B–C → B, D → C, E–G → D–F).
-- **Verify every quoted number against the panel-input file**, with a small stats
-  script. Watch for the trap where two panels use **different subsets/filters and
-  therefore different N** (e.g. density from 16,249 transcripts vs cancer burden
-  from 17,079) — quoting the wrong N is a real error caught this way.
-
-## 7. Before locking
-
-Run through `references/prelock_checklist.md`.
-
-## Files
-
-- `references/style_template.py` — reusable matplotlib style module (palette
-  rationale, ink tokens, `apply_rc`, `clean_axis`, `place_panel_labels`, the
-  bootstrap/paired-test helpers, `save_png`, `save_final`). Copy per manuscript and
-  swap only the palette block.
-- `references/prelock_checklist.md` — the pass/fail list a figure must clear.
+Go through `references/prelock_checklist.md`.
