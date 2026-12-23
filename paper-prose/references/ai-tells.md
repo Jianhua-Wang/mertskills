@@ -96,7 +96,7 @@ These are defaults, not bans. One "crucial" in a paper is fine; the problem is d
 - **Closing moral.** A last sentence that restates the paragraph's point in grander terms ("Taken together, these findings underscore the importance of..."). Cut it, or replace it with the next concrete implication.
 - **Content-free verdict.** "These results are very promising." Say what the results allow or rule out.
 - **Connector or "This/These" openings** on most paragraphs ("Furthermore, ...", "This suggests...", "These results..."). Open with the new subject instead.
-- **Formula openings** in Results: every paragraph starting "To investigate/assess/evaluate X, we...". Lead with the finding in some paragraphs: "Credible sets were smaller for [class] loci ([numbers]; Fig. 2b)."
+- **Formula openings** in Results: every paragraph starting "To investigate/assess/evaluate X, we...". Vary how the setup is given: a question, a link from the previous result, a "because" clause, or straight to the observation when the setup is already clear.
 - **Symmetric shapes.** Every paragraph with the same length and the same arc (setup, three points, moral). Let paragraph length follow the content.
 
 ## 5. Hedging
@@ -145,4 +145,4 @@ The script and the lists above flag patterns, not errors. Keep these unless they
 - Connectors that carry logic (however, although, whereas, therefore, in contrast) and functional adverbs (slightly, consistently, approximately, respectively).
 - Technical terms: robust regression, robust standard errors, statistical significance, mutational or fitness landscape, "novel loci" (standard GWAS term for loci not previously reported), leverage in regression diagnostics, harmonized summary statistics, comprehensive when coverage really is exhaustive.
 - Conventions: "Here we show", "To our knowledge" after checking, "Taken together" once per paper, "consistent with" for partial support.
-- The author's correct personal habits, as recorded in `voice-profile.md` if it exists.
+- The author's own correct habits in text they wrote.

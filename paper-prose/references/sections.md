@@ -9,7 +9,7 @@ Two paper types recur, and the guides separate them where they differ:
 
 Tense, voice, and claim strength for each section, and the conventions for numbers, statistics, and nomenclature, are in `language.md`.
 
-Examples are invented for illustration. Bracketed values, and the specific claims inside the examples, must come from the user's own results. Journal formats change, so confirm word limits, section order, and required statements in the target journal's current author guidelines.
+Examples are invented for illustration. Bracketed values, and the specific claims inside the examples, must come from the user's own results. Section names and order differ between journals; the job of each part does not. Follow the names the manuscript already uses.
 
 ## Contents
 
@@ -19,7 +19,6 @@ Examples are invented for illustration. Bracketed values, and the specific claim
 4. Results
 5. Discussion
 6. Figure legends, availability statements, Key Points
-7. Journal notes
 
 ## 1. Title and abstract
 
@@ -141,10 +140,10 @@ The second version names who does what, gives the reason the gap exists, quantif
 
 **Paragraph pattern** (a default, not a template; vary it):
 
-1. The finding, or the question if the finding needs setup, in one sentence.
-2. How it was assessed, briefly, pointing to Methods.
-3. The evidence: numbers with effect sizes, intervals, tests, and figure references "(Fig. 2b; Supplementary Table 3)".
-4. Where useful, one sentence of interpretation, marked as such ("suggesting", "consistent with").
+1. The question or reason for the analysis, briefly. Skip it when the previous paragraph already leads there.
+2. What was done, in a clause or a sentence, pointing to Methods.
+3. What was observed: numbers with effect sizes, intervals, tests, and figure references "(Fig. 2b; Supplementary Table 3)". This is most of the paragraph.
+4. The conclusion, last and only if the data support one, worded to match the evidence ("suggesting", "consistent with"). Many paragraphs end on the last observation.
 
 **Reporting numbers.**
 
@@ -156,7 +155,7 @@ The second version names who does what, gives the reason the gap exists, quantif
 
 **AI failure modes in Results.**
 
-- Every paragraph opens "To investigate/evaluate/assess X, we...".
+- Every paragraph opens with the same "To investigate/evaluate/assess X, we..." wording. Giving the purpose is fine; repeating one formula is not.
 - Every paragraph ends with an inflated verdict ("These results demonstrate the superiority and robustness of our method").
 - Adjectives instead of numbers ("substantially improved", "markedly higher").
 - "Outperformed in all scenarios" when the figure shows exceptions.
@@ -210,12 +209,3 @@ Each limitation now says what it does to the conclusions and what would fix it.
 - **Code availability:** repository URL plus an archived, versioned copy with a DOI (for example on Zenodo) that matches the analyses in the paper, and the license.
 - **Key Points (Briefings in Bioinformatics):** three to five bullets, each a complete and specific statement of a finding or contribution, not advertising.
 - **Supplementary notes:** the same rules as the main text. Derivations still need defined notation and cross-references to the main text.
-
-## 7. Journal notes
-
-Stable conventions only; check limits and required statements in the current guidelines.
-
-- **Nucleic Acids Research:** Materials and Methods usually comes before Results. Database and Web Server issue papers are judged partly on whether the resource is available, documented, and maintained.
-- **Bioinformatics:** structured abstract (Motivation; Results; Availability and implementation; Contact; Supplementary information) and numbered sections in Original Papers. Application Notes are very short and centre on what the software does, how to get it, and one demonstration.
-- **Briefings in Bioinformatics:** a Key Points box is required. Reviews and problem-solving protocols are common article types; reviews need synthesis and comparison, not a catalogue of tools.
-- **Nature Communications:** a short, unreferenced abstract; Introduction, Results, and Discussion, with Methods at the end; Results subheadings usually state findings; data and code availability statements and a reporting summary are required.
