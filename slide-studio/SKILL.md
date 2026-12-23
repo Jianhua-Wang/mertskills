@@ -1,6 +1,6 @@
 ---
 name: slide-studio
-description: Boss's academic slide system. A fixed minimal-white PowerPoint template (Klein-blue accent, figure-first, 16:9) with 11 layouts, a YAML-to-pptx builder that lints every slide (overflow, finding-style headlines, word count, figure resolution, talk length), slot-sized matplotlib figure helpers, a render-and-inspect QA loop, and the rules for good academic talks. Use whenever making, rebuilding or reviewing slides, PPT, PowerPoint or presentation decks — 做 PPT / 幻灯片 / 汇报 / 组会 / journal club / 学术会议报告 / conference talk / defense — and always build them on this template rather than any other.
+description: Boss's academic slide system. A fixed minimal-white PowerPoint template (Klein-blue accent, figure-first, 16:9) with 11 layouts, a YAML-to-pptx builder that lints every slide (overflow, finding-style headlines, word count, figure resolution, talk length), brief and formal modes, delivery as one Google Slides deck that is edited in place, slot-sized matplotlib figure helpers, a render-and-inspect QA loop, and the rules for good academic talks. Use whenever making, rebuilding or reviewing slides, PPT, PowerPoint, Google Slides or presentation decks — 做 PPT / 幻灯片 / 改 PPT / 汇报 / 简单汇报 / 组会 / journal club / 学术会议报告 / conference talk / defense — and always build them on this template rather than any other.
 ---
 
 # Slide Studio — Boss's academic slides
@@ -9,16 +9,35 @@ Every deck Boss gets is built on **one template**
 (`assets/academic-template.pptx`) by **one builder**
 (`scripts/build_deck.py`) from a content-only `deck.yaml`. Layout, fonts,
 colours and spacing are never decided per deck, so every talk looks like the
-same lab made it, and Boss can still edit the result in PowerPoint because
-every element sits in a real layout placeholder.
+same lab made it, and Boss can still edit the result by hand because every
+element sits in a real layout placeholder.
 
 Paths below are relative to this skill's directory. All scripts run with
 `uv run` and declare their own dependencies.
 
+## Two decisions first
+
+**Brief or formal?** Both use the same template and look.
+
+| Mode | When | Structure |
+|---|---|---|
+| `brief` | Routine updates, sharing results, 简单汇报. **Default when unclear.** | Title, one slide per result, next steps if any |
+| `formal` | Conference, seminar, defense, journal club, a full lab-meeting slot, or Boss says 正式 | Question, sections, summary, backup |
+
+Set it as `meta.mode` and follow the matching recipe in
+`references/talk-recipes.md`.
+
+**New deck or existing one?** The deliverable is **Google Slides** unless Boss
+asks for PowerPoint, and no `.pptx` is kept locally. If the talk folder has a
+`gslides.json`, or Boss gives a link, **edit that deck in place and keep its
+link. Never create a new deck to make a change**, and that includes swapping a
+figure. Read `references/google-slides.md` before creating or editing.
+
 ## Operating rules (always)
 
 - **Language.** Slide text, code and files are in **English** unless Boss asks
-  for Chinese slides. Chinese mixes in freely and renders in DengXian. Talk to
+  for Chinese slides. Chinese mixes in freely and renders in DengXian (Noto Sans SC in
+  Google Slides). Talk to
   Boss in **Chinese** and always address the user as **Boss**.
 - **Always this template.** Do not use pptxgenjs, python-pptx from scratch, the
   generic pptx skill's design ideas, or another template for Boss's slides. No
@@ -33,9 +52,13 @@ Paths below are relative to this skill's directory. All scripts run with
 - **As few words as possible.** Write phrases, not sentences: at most 12 words
   per point, 2–4 points, and about 40 words of body text per slide. The figure
   carries the evidence and the speaker the explanation. When in doubt, cut.
-- **No speaker notes unless Boss asks.** Leave `notes` out of deck.yaml. When
-  Boss asks for notes, set `meta.notes: true` and write them for every content
-  slide.
+- **No small print under figures.** Put n, error bars and data source in the
+  `source` field, and the builder files it in the speaker notes. It shows on the
+  slide only for figures borrowed from a paper, or with `show_source: true` when
+  the audience truly needs it. Skip `source` when there is nothing to record.
+- **No speaker notes unless Boss asks**, apart from that automatic source line.
+  Leave `notes` out of deck.yaml. When Boss asks for notes, set
+  `meta.notes: true` and write them for every content slide.
 - **Never invent data.** Every number, p-value and citation comes from Boss's
   material. When one is missing, write `[TODO: …]` on the slide and list it in
   your report.
@@ -51,9 +74,11 @@ Paths below are relative to this skill's directory. All scripts run with
 | `scripts/make_template.py` | Writes the template from `design.py`. |
 | `scripts/build_deck.py` | deck.yaml → .pptx, with lint report. `--layouts` lists fields and slot sizes. |
 | `scripts/render_deck.py` | .pptx → PDF, `slide-NN.png`, `contact.png` (PowerPoint on macOS). |
+| `scripts/gslides.py` | Creates the Google Slides deck, uploads images for in-place swaps, renders the online deck. |
 | `scripts/slide_figures.py` | matplotlib at slide scale: `new_figure(layout)`, `save`, `highlight_box`, palette. |
 | `references/academic-rules.md` | What makes a good academic slide. Read it before writing content. |
-| `references/talk-recipes.md` | Structures for conference talk, lab meeting (组会), journal club. |
+| `references/google-slides.md` | Creating the Google deck once and editing it in place. |
+| `references/talk-recipes.md` | Structures for brief report, conference talk, lab meeting (组会), journal club. |
 | `references/deck-spec.md` | The full YAML format: every layout, field, markup, build, highlight and table. |
 | `references/qa-checklist.md` | The checks to run before showing Boss a deck. |
 | `assets/example/` | A complete 15-min conference deck: `deck.yaml`, `make_figures.py`, figures. |
@@ -65,7 +90,7 @@ Paths below are relative to this skill's directory. All scripts run with
    the recipe in `references/talk-recipes.md`. Write the **headline of every
    slide** as a list first: one finding per slide, stated as its conclusion,
    and about one content slide per minute. Show Boss this outline before building when the talk is new or
-   longer than 10 slides.
+   longer than 10 slides. A brief report needs no outline round.
 2. **Make the figures at slot size.** In a `make_figures.py` next to the deck:
 
    ```python
@@ -89,16 +114,19 @@ Paths below are relative to this skill's directory. All scripts run with
 4. **Build and fix until clean.**
    `uv run <skill>/scripts/build_deck.py deck.yaml` gives 0 errors, and every
    warning is fixed or explained.
-5. **Render and inspect.** Run `uv run <skill>/scripts/render_deck.py deck.pptx`,
+5. **Render and inspect.** For a Google Slides deliverable, build and render in
+   a temporary folder (`build_deck.py -o`). Run `uv run <skill>/scripts/render_deck.py deck.pptx`,
    then open `deck-render/contact.png` and **every** `slide-NN.png`.
    - Fix collisions, unreadable figure text, wrong highlights and weak
      headlines.
    - Rebuild and re-render until the checklist passes.
-6. **Deliver.** Send Boss the contact sheet (SendUserFile) and give the
-   `.pptx` path. List the open `[TODO]`s and anything you could not verify.
+6. **Deliver.** Create the Google Slides deck (`references/google-slides.md`),
+   check it online, and give Boss the link. For PowerPoint, give the `.pptx`
+   path and show the contact sheet. List the open `[TODO]`s and anything you could not verify.
 
 Keep each talk in its own folder, e.g. `talks/2026-10-lab-meeting/` holding
-`deck.yaml`, `make_figures.py`, `figures/`, `deck.pptx`, `deck-render/`.
+`deck.yaml`, `make_figures.py`, `figures/` and `gslides.json` (or `deck.pptx`
+and `deck-render/` when Boss asked for PowerPoint).
 
 ## The template at a glance
 
@@ -129,7 +157,7 @@ The chrome is fixed by the template, so never draw it yourself:
 | `summary` | Closing take-homes + contact | headline, points, acknowledgements, contact |
 
 The type scale is headline 30 pt bold, body 24 pt (20 pt in split layouts),
-figure text 16–18 pt, and source 14 pt. Nothing on a slide is smaller than
+figure text 16–18 pt, and source, when shown, 14 pt. Nothing on a slide is smaller than
 14 pt.
 
 ## Changing the template
@@ -148,7 +176,9 @@ layout is missing, add it to `design.py`.
 
 ## Editing and converting
 
-- **Revise a deck:** edit `deck.yaml` and rebuild. Don't edit the generated
+- **Revise a Google Slides deck:** edit it in place, per
+  `references/google-slides.md`. `deck.yaml` is only its first draft.
+- **Revise a PowerPoint deck:** edit `deck.yaml` and rebuild. Don't edit the generated
   `.pptx`, because the next build overwrites it.
 - **Boss edited the .pptx in PowerPoint:** that file is now the source of truth.
   Make further small changes there with python-pptx (fill placeholders, keep

@@ -49,7 +49,9 @@ DEFAULT_TEMPLATE = SKILL_DIR / "assets" / "academic-template.pptx"
 LIST_ROLES = {"text", "left_text", "right_text", "points"}
 # Fields every slide may carry besides its layout's roles.
 COMMON_KEYS = {"layout", "notes", "reveal", "slide_number", "backup", "highlight", "table", "left",
-               "right", "id", "borrowed"}
+               "right", "id", "borrowed", "show_source"}
+# Structure that belongs to a formal talk; a brief report (meta.mode: brief) skips it.
+FORMAL_LAYOUTS = {"section", "statement", "paper", "summary"}
 CONTENT_LAYOUTS = {"statement", "figure", "figure_text", "two_figures", "text", "two_columns",
                    "table", "summary"}
 CJK_RE = re.compile(r"[\u2e80-\u9fff\uac00-\ud7af\uf900-\ufaff\uff00-\uffef\u3000-\u303f]")
@@ -667,6 +669,14 @@ def build_slide(prs, ctx: Ctx, spec: dict, n: int, *, visible: int | None = None
                         + ", ".join(D.LAYOUT_BY_KEY))
     where = f"slide {n} ({key})"
     vals = slide_fields(layout, spec)
+    # The source line goes to the speaker notes. It shows on the slide only for
+    # borrowed figures, which need a visible citation, or with show_source: true.
+    source = vals.get("source")
+    if source and not spec.get("show_source", bool(spec.get("borrowed"))):
+        vals.pop("source")
+        source_note = "Source: " + plain(str(source)).strip()
+    else:
+        source_note = ""
     if images:
         vals.update(images)
     unknown = [k for k in vals if layout.slot(k) is None]
@@ -725,7 +735,7 @@ def build_slide(prs, ctx: Ctx, spec: dict, n: int, *, visible: int | None = None
                                "cut words or show it as a figure")
     if layout.stack is not None:
         pack_stack(slide, layout, heights)
-    if spec.get("borrowed") and layout.slot("source") is not None and not vals.get("source"):
+    if spec.get("borrowed") and layout.slot("source") is not None and not source:
         ctx.report.error(where, "borrowed figure without a source; cite it (Author et al., Journal year)")
 
     # highlights: on single-image layouts under "highlight", on two_figures under left/right
@@ -745,9 +755,9 @@ def build_slide(prs, ctx: Ctx, spec: dict, n: int, *, visible: int | None = None
     if num_slot is not None and spec.get("slide_number", True) is not False:
         add_slide_number(slide, num_slot)
 
-    notes = spec.get("notes")
+    notes = "\n\n".join(t for t in (str(spec.get("notes") or "").strip(), source_note) if t)
     if notes:
-        slide.notes_slide.notes_text_frame.text = str(notes).strip()
+        slide.notes_slide.notes_text_frame.text = notes
 
 
 def build(spec_path: Path, out: Path, template: Path) -> Report:
@@ -755,6 +765,9 @@ def build(spec_path: Path, out: Path, template: Path) -> Report:
     if not isinstance(data, dict) or "slides" not in data:
         raise SpecError("deck.yaml needs a top-level 'slides:' list (and optional 'meta:')")
     meta = data.get("meta") or {}
+    mode = meta.get("mode", "formal")
+    if mode not in ("brief", "formal"):
+        raise SpecError(f"meta.mode is {mode!r}; use brief or formal")
     ctx = Ctx(base=spec_path.parent, meta=meta, report=Report())
     prs = Presentation(str(template))
     if [lay.name for lay in prs.slide_layouts] != [lay.name for lay in D.LAYOUTS]:
@@ -767,6 +780,11 @@ def build(spec_path: Path, out: Path, template: Path) -> Report:
         if not isinstance(spec, dict):
             raise SpecError(f"slide entry {i} is not a mapping")
         key = spec.get("layout")
+        if mode == "brief" and (key in FORMAL_LAYOUTS or spec.get("backup") or spec.get("reveal")):
+            what = "a backup slide" if spec.get("backup") else (
+                f"a {key} slide" if key in FORMAL_LAYOUTS else "progressive reveal")
+            ctx.report.warn(f"slide {n + 1} ({key})", f"{what} in a brief report; "
+                            "drop it unless Boss asked for it")
         if key in CONTENT_LAYOUTS and not spec.get("backup"):
             ctx.content_slides += 1
             if not spec.get("notes"):

@@ -38,10 +38,11 @@ Per slide:
       Klein-blue accent only for chrome and highlights. Colour is the same
       across slides.
 - [ ] A highlight box sits on the feature the headline names.
-- [ ] `source` gives n, error-bar meaning and citations where needed.
+- [ ] No small grey line under a figure, except the citation of a borrowed figure
+      or one Boss asked for. n and error-bar meaning are in the speaker notes.
 - [ ] The accent (`==…==`) appears at most once.
 - [ ] Builds: every stage uses identical axes, so nothing jumps between stages.
-- [ ] Chinese text renders in DengXian (not a fallback font) and does not break
+- [ ] Chinese text renders in DengXian, or Noto Sans SC in Google Slides, and does not break
       in the middle of a term.
 
 Whole deck:
@@ -49,17 +50,20 @@ Whole deck:
 - [ ] Reading only the headlines tells the full story in order.
 - [ ] The slide count fits the time (about 1 content slide per minute) and the
       backup slides come after the Backup section.
-- [ ] No speaker notes unless Boss asked for them. If so, every content
+- [ ] No speaker notes beyond the automatic "Source: …" unless Boss asked for them. If so, every content
       slide has them.
 - [ ] No `[TODO]`, placeholder prompt text ("Headline: one full sentence…") or
       lorem ipsum is left.
 - [ ] Every number on the slides matches the source data or paper. Spot-check
       at least the headline numbers.
-- [ ] The summary slide restates the 2–4 messages the talk actually supported.
+- [ ] Brief report: no sections, summary or backup slides.
+- [ ] Formal talk: the summary slide restates the 2–4 messages the talk actually supported.
 
 ## 3. Deliver
 
-- [ ] Give Boss the `.pptx` path and the contact sheet.
+- [ ] Google Slides (default): render the online deck too, then give Boss its
+      link. After an edit the link must be the same one as before.
+- [ ] PowerPoint, when Boss asked for it: the `.pptx` path and the contact sheet.
 - [ ] List what you could not verify: missing values marked `[TODO]`, figures
       you could not redraw, and claims that need Boss's judgement.
-- [ ] If Boss will present from PDF, the render pass already made `<deck>.pdf`.
+- [ ] If Boss will present from PDF, the render pass already made it.

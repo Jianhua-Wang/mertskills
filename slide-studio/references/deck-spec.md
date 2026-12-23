@@ -22,6 +22,7 @@ is malformed, for example an unknown layout or field. Relative paths, such as
 meta:
   title: Curriculum sampling halves the compute    # file metadata
   author: Presenter Name                           # file metadata
+  mode: formal                                     # brief | formal (default formal)
   duration_min: 15                                 # enables the slide-count check
   # notes: true                                    # only when Boss asks for speaker notes
 
@@ -41,6 +42,7 @@ slides:
 | `reveal` | `true` turns a `text` or `points` list into one slide per top-level item (progressive reveal). |
 | `highlight` | Boxes drawn over the image. See [Highlights](#highlights). |
 | `borrowed` | `true` marks a figure taken from a paper. It skips the "export at slot size" warning, and the slide must have a `source`. |
+| `show_source` | `true` prints `source` on the slide. By default it goes to the speaker notes; only `borrowed` figures show it. |
 | `id` | A free label for your own reference. It is ignored by the builder. |
 
 ## Layouts
@@ -98,8 +100,10 @@ Every content layout has a `headline`: a full sentence that states the finding,
 in at most 2 lines at 30 pt (about 14 words). Write the conclusion, not the
 topic: "All 48 samples pass QC", not "QC results". It sits on the template's
 headline rule. `title:` is accepted as an alias. All of them except `summary`
-also take `source`: a 14 pt line at the bottom for the citation, n, statistical
-test, or error-bar definition. It holds two lines at most.
+also take `source`: the citation, n, statistical test, or error-bar definition.
+**It goes to the speaker notes, not onto the slide.** It is printed as a 14 pt
+line at the bottom (two lines at most) only for `borrowed: true` figures or with
+`show_source: true`. Leave it out when there is nothing worth recording.
 
 **`figure`**: one full-width figure. This is the default slide for a result.
 
@@ -239,6 +243,7 @@ is the maximum.
 | WARN | More than 5 points (4 on `summary`), 3 bullet levels, a point over 12 words, over 40 words of body text on one slide, literal bullet characters. Two CJK characters count as one word. |
 | WARN | Figure under 150 dpi, or filling under 85 % of its slot |
 | WARN | A table cell wraps |
+| WARN | `mode: brief` with a section, statement, paper, summary or backup slide, or `reveal` |
 | WARN | More than 1.2 content slides per minute of `duration_min` |
 | WARN | Speaker notes when `meta.notes` is not `true`; content slides without notes when it is |
 

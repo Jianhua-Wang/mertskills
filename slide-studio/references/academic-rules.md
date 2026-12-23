@@ -80,12 +80,14 @@ set a font by hand.
   when there is room. Name axes in words with units, such as "Compute
   (GPU-hours)".
 - **Show uncertainty** (error bars, bands, or n), and say what it is in the
-  `source` line, for example "mean ± s.d., 5 seeds".
+  `source` field, for example "mean ± s.d., 5 seeds". It lands in the speaker
+  notes. No small grey caption under the figure: the room cannot read it.
 - **Builds.** When a figure has several elements, reveal them in the order you
   will talk about them: axes and baseline first, then the result. Draw every
   stage on identical axes.
 - **Borrowed figures** (from papers, which is common in journal club) are fine
-  if they are cited in `source` and `borrowed: true` is set. Crop to the one
+  if they are cited in `source` and `borrowed: true` is set, which is the one
+  case where the citation shows on the slide by default. Crop to the one
   panel you discuss. Render from PDF at 300 dpi or more, never from a
   screenshot.
 
@@ -104,11 +106,15 @@ set a font by hand.
   in `source`, for example "Author et al., *Journal* 2025".
 - Never invent numbers, p-values or citations. If a value is not in the
   material you were given, leave a visible `[TODO: value]` and tell Boss.
-- Label synthetic, illustrative or preliminary data as such in `source`.
+- Label synthetic, illustrative or preliminary data where the audience sees it:
+  in the headline, or in `source` with `show_source: true`.
 - Report results honestly: say what was compared, how many runs, and what
   failed. A `text` slide of limitations or caveats builds trust.
 
 ## 7. Structure and timing
+
+These apply to formal talks. A brief report has none of this structure; see
+`talk-recipes.md`.
 
 - Plan **one content slide per minute** and leave time for questions. A
   15-minute slot means about 12 content slides plus title and summary.

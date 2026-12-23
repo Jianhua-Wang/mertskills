@@ -1,8 +1,27 @@
 # Talk recipes
 
-Starting structures for the three talks Boss gives. Adjust the number of slides
+Starting structures for Boss's talks. The **brief report** is `meta.mode: brief`.
+The other three are `meta.mode: formal`. Adjust the number of slides
 to the time slot, about one content slide per minute. Each line is
 `layout: what goes on it`.
+
+## Brief report (简单汇报)
+
+For showing results to people who know the project: a weekly update, a meeting
+with a collaborator, a quick look at new data. Results only.
+
+```
+title        project or topic; date in kicker. Nothing else is needed
+figure       result 1
+figure       result 2 / figure_text / two_figures / table
+...          one slide per result
+text         next steps or open questions      (only if there are any)
+```
+
+- No section dividers, question slide, outline, summary, acknowledgements,
+  backup slides or progressive reveal, unless Boss asks for one.
+- Usually 3–8 slides. Don't pad: three results make about four slides.
+- Headlines still state the finding.
 
 ## Conference talk (12–20 min)
 
@@ -36,7 +55,10 @@ section      B · Backup slides
 - The title, the statement and the first headline of results should each say
   the main claim. Repetition is the point.
 
-## Lab meeting / 组会 progress report (10–20 min)
+## Formal lab meeting / 组会 (10–20 min)
+
+Use this when Boss has a full presentation slot. A routine update is a brief
+report.
 
 The audience knows the project. They want to know what changed, what it means,
 and where you are stuck. Feedback is the goal, so show problems openly.
@@ -59,7 +81,7 @@ section      B · Backup
 - A QC or sanity-check slide still states its result: "All 48 samples pass QC
   (median RIN 8.7)" or "Batch 2 fails QC on 3 samples", never "QC results".
 - Mark preliminary or uncertain results in the headline or source: "Preliminary:
-  …", "n = 2 seeds".
+  …", "n = 2 seeds" (with `show_source: true`).
 - Chinese headlines and points are fine for an internal audience. Keep figure
   text in English so figures can be reused.
 
@@ -102,6 +124,8 @@ summary      the paper's claim, whether you believe it, and why
   ```
 
 ## Choosing a layout for a slide
+
+`statement`, `section`, `paper` and `summary` are for formal talks.
 
 | You want to show | Layout |
 |---|---|
