@@ -21,10 +21,11 @@ brew install apm
 Every skill in this repo, for Claude Code, Codex and Antigravity (`agy`):
 
 ```bash
-apm install -g Jianhua-Wang/mertskills --target claude,codex,agy
+apm install -g 'Jianhua-Wang/mertskills#^1.0.0' --target claude,codex,agy
 ```
 
-`-g` installs for your user instead of one project. Each agent gets its own copy:
+`#^1.0.0` follows the newest 1.x release; see [Versions](#versions). `-g` installs
+for your user instead of one project. Each agent gets its own copy:
 
 | Agent | Folder |
 |---|---|
@@ -36,13 +37,13 @@ If `~/.codex/skills` is a link to `~/.claude/skills`, Codex already reads Claude
 Code's copy. Leave `codex` out, or Codex lists every skill twice:
 
 ```bash
-apm install -g Jianhua-Wang/mertskills --target claude,agy
+apm install -g 'Jianhua-Wang/mertskills#^1.0.0' --target claude,agy
 ```
 
 One skill only (run it again with another name to add more):
 
 ```bash
-apm install -g Jianhua-Wang/mertskills --skill slide-studio --target claude,codex,agy
+apm install -g 'Jianhua-Wang/mertskills#^1.0.0' --skill slide-studio --target claude,codex,agy
 ```
 
 To go from single skills to the whole repo, uninstall first, then install every skill.
@@ -52,15 +53,30 @@ as one from `npx skills` or a link to a clone. Remove that one first.
 
 ## Update
 
-Updates come from GitHub, so a change must be pushed first. Then, on each machine:
+Updates come from tagged releases on GitHub. On each machine:
 
 ```bash
 apm update -g
 ```
 
-Add `--dry-run` to see what would change. This covers every package installed with
+`apm outdated -g` shows whether a newer release exists, and `--dry-run` shows what
+an update would change. An update covers every package installed with
 `apm install -g`, not only this repo. Don't edit the installed copies; edit the
-clone and push.
+clone and make a release.
+
+## Versions
+
+All skills share one version, set by a git tag such as `v1.0.0`. Changes are listed
+in [CHANGELOG.md](CHANGELOG.md).
+
+| Release | When |
+|---|---|
+| Patch, `1.0.1` | Typos and script fixes |
+| Minor, `1.1.0` | New features or changed rules |
+| Major, `2.0.0` | A skill renamed or removed, or an incompatible change |
+
+`#^1.0.0` never moves to 2.x on its own. To stay on one release, install
+`'Jianhua-Wang/mertskills#v1.0.0'` instead.
 
 ## Uninstall
 
@@ -74,9 +90,20 @@ apm uninstall -g Jianhua-Wang/mertskills
 git clone https://github.com/Jianhua-Wang/mertskills.git ~/mertskills
 ```
 
-Edit in the clone, push, then run `apm update -g`. To try an edit before pushing,
-ask the agent to read the skill from the clone, for example
-`~/mertskills/slide-studio/SKILL.md`.
+Edit in the clone and push. Installed copies don't change until a release is tagged.
+To try an edit before that, ask the agent to read the skill from the clone, for
+example `~/mertskills/slide-studio/SKILL.md`.
+
+To release, add the version to `CHANGELOG.md`, commit and push, then tag that commit:
+
+```bash
+git tag -a v1.1.0 -m "v1.1.0"
+git push origin v1.1.0
+apm update -g
+```
+
+Don't add an `apm.yml` with the version to the repo root: with the skills in
+top-level folders, APM then installs none of them.
 
 ## Requirements
 
