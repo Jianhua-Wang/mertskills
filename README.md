@@ -12,71 +12,71 @@ talks. Each top-level folder is one skill with its own `SKILL.md`.
 
 ## Install
 
-Install with the [`skills`](https://www.npmjs.com/package/skills) CLI (needs
-Node.js). `-g` installs for your user instead of one project, and each `-a`
-adds an agent. The commands below install for both Claude Code and Codex: one
-copy goes to `~/.agents/skills/`, and each agent gets a symlink to it, in
-`~/.claude/skills/` and `~/.codex/skills/`.
-
-One skill:
+Install with [APM](https://microsoft.github.io/apm/) (Agent Package Manager):
 
 ```bash
-npx skills add Jianhua-Wang/mertskills --skill slide-studio -g -a claude-code -a codex -y
+brew install apm
 ```
 
-Every skill in this repo:
+Every skill in this repo, for Claude Code, Codex and Antigravity (`agy`):
 
 ```bash
-npx skills add Jianhua-Wang/mertskills --skill '*' -g -a claude-code -a codex -y
+apm install -g Jianhua-Wang/mertskills --target claude,codex,agy
 ```
 
-For one agent only, drop the other `-a`. To see what the repo offers without
-installing anything, run `npx skills add Jianhua-Wang/mertskills --list`.
+`-g` installs for your user instead of one project. Each agent gets its own copy:
+
+| Agent | Folder |
+|---|---|
+| Claude Code | `~/.claude/skills/` |
+| Codex | `~/.agents/skills/` |
+| Antigravity | `~/.gemini/config/skills/` |
+
+If `~/.codex/skills` is a link to `~/.claude/skills`, Codex already reads Claude
+Code's copy. Leave `codex` out, or Codex lists every skill twice:
+
+```bash
+apm install -g Jianhua-Wang/mertskills --target claude,agy
+```
+
+One skill only (run it again with another name to add more):
+
+```bash
+apm install -g Jianhua-Wang/mertskills --skill slide-studio --target claude,codex,agy
+```
+
+To go from single skills to the whole repo, uninstall first, then install every skill.
+
+APM refuses to install over a skill folder or link that it did not create, such
+as one from `npx skills` or a link to a clone. Remove that one first.
 
 ## Update
 
-Updates come from GitHub, so a change reaches other machines only after it is
-pushed. Claude Code and Codex share one copy, so one update covers both.
-
-To update every skill from this repo, run the install command again:
+Updates come from GitHub, so a change must be pushed first. Then, on each machine:
 
 ```bash
-npx skills add Jianhua-Wang/mertskills --skill '*' -g -a claude-code -a codex -y
+apm update -g
 ```
 
-It replaces each installed skill with the version on GitHub and installs any
-skill added to the repo since. Edits made to an installed copy are lost.
+Add `--dry-run` to see what would change. This covers every package installed with
+`apm install -g`, not only this repo. Don't edit the installed copies; edit the
+clone and push.
 
-To update one skill:
+## Uninstall
 
 ```bash
-npx skills update slide-studio -g
+apm uninstall -g Jianhua-Wang/mertskills
 ```
-
-`npx skills update -g` with no name updates every global skill on the machine,
-including skills from other repos. It does not install skills that are new to
-this repo.
 
 ## Developing a skill
-
-On the machine where you edit the skills, link the clone into each agent's
-skill folder so edits take effect at once:
 
 ```bash
 git clone https://github.com/Jianhua-Wang/mertskills.git ~/mertskills
 ```
 
-```bash
-ln -s ~/mertskills/slide-studio ~/.claude/skills/slide-studio
-```
-
-```bash
-ln -s ~/mertskills/slide-studio ~/.codex/skills/slide-studio
-```
-
-A linked skill updates with `git pull`, not `npx skills update`. Don't install
-the same skill both ways on one machine: the install command repoints the link
-at its own copy, so edits in the clone stop taking effect.
+Edit in the clone, push, then run `apm update -g`. To try an edit before pushing,
+ask the agent to read the skill from the clone, for example
+`~/mertskills/slide-studio/SKILL.md`.
 
 ## Requirements
 
@@ -84,6 +84,7 @@ at its own copy, so edits in the clone stop taking effect.
   their own dependencies. The scripts in `paper-prose` and `peer-review` run
   with Python 3. `peer-review` also needs PyMuPDF, Pillow, openpyxl and
   python-docx for some file types.
+- `figure-forge` needs Python 3 with matplotlib, NumPy and pandas.
 - `slide-studio` renders decks for QA with Microsoft PowerPoint on macOS, or
   LibreOffice as a fallback. Its fonts, Arial and DengXian, ship with
   Microsoft Office.
