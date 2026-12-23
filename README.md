@@ -5,10 +5,10 @@ talks. Each top-level folder is one skill with its own `SKILL.md`.
 
 | Skill | What it does |
 |---|---|
-| `figure-forge` | Publication-quality matplotlib figures: one semantic palette, journal typography, legends kept in sync with the data. |
-| `paper-prose` | Drafts, revises and de-AIs English manuscript prose, from title to figure legends and reviewer responses. |
+| `figure-forge` | Publication-quality matplotlib figures: each panel's message decided before its chart, compact multi-panel layouts with aligned letters, colour-blind-checked palettes, automatic layout checks, and Manhattan and locus zoom plots with credible sets. |
+| `paper-prose` | Writes and revises English manuscripts directly in Word: a claim outline kept in step with the manuscript, Nature-style prose without AI tells, tracked changes kept consistent across the paper, and references verified by PMID or DOI. |
 | `peer-review` | Writes and checks peer-review reports, reviewer-form answers and Chinese thesis evaluations. |
-| `slide-studio` | Academic PowerPoint decks on one fixed template, built from a YAML spec, linted and rendered for QA. |
+| `slide-studio` | Academic decks on one fixed template, brief or formal, built from a YAML spec, linted, rendered for QA, and delivered as Google Slides or PowerPoint. |
 
 ## Install
 
@@ -87,3 +87,6 @@ at its own copy, so edits in the clone stop taking effect.
 - `slide-studio` renders decks for QA with Microsoft PowerPoint on macOS, or
   LibreOffice as a fallback. Its fonts, Arial and DengXian, ship with
   Microsoft Office.
+- `slide-studio` delivers to Google Slides by default. It needs the Google Slides
+  connector and the `gcloud` CLI, signed in once with
+  `gcloud auth login --enable-gdrive-access`.
