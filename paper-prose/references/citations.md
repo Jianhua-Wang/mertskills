@@ -17,6 +17,11 @@ citation. Prefer the PMID, and use one identifier per paper throughout. If the
 manuscript already has EndNote or Zotero fields, leave those and use this format
 only for new citations.
 
+**Citations stay in this form while the paper is written and reviewed.** The
+identifiers are easy to check, move and delete. Turn them into EndNote or Zotero
+citations only when the user asks for it, usually once the text is nearly final
+(last section). Don't do it, or propose it, after every round.
+
 ## Find
 
 `R` is `python3 <skill>/scripts/refs.py`. It queries PubMed, Europe PMC
@@ -75,3 +80,47 @@ in EndNote or Zotero fields, look up the ones whose sentence changed with
 **Report** each new citation in one line: claim, paper (first author, year,
 identifier), and the supporting finding. List every `[cite]` and
 `[verify citation]` left open.
+
+## Turn into EndNote or Zotero citations
+
+Only when the user asks. If they didn't say which program, ask, because one
+manuscript cannot hold both. No computer use is needed: `cite_fields.py` writes the
+same fields the two programs write, with the full record inside each, so neither
+the author nor a co-author needs the papers in a library.
+
+1. **Get the text ready.** Ask the user to accept or reject the tracked changes and
+   turn Track Changes off. Run `R check` (pass 2) and settle what it reports. If the
+   paper has an outline, `outline.py check` should be clean.
+2. **See what needs attention,** without writing anything:
+
+   ```bash
+   uv run <skill>/scripts/cite_fields.py paper.docx --to endnote --dry-run
+   ```
+
+   PubMed records are complete and match what EndNote itself imports. `CHECK` lists
+   the rest: preprints, records from Crossref or DataCite, missing volume or pages,
+   titles in capitals, retractions. Compare each with the publisher's page. Crossref
+   has misspelt titles of old papers. Put corrections in a JSON file for `--fix`
+   (`--help` shows the format), never from memory. If a preprint is now published,
+   tell the user; switching to the published version is a new citation to verify.
+3. **Convert:**
+
+   ```bash
+   uv run <skill>/scripts/cite_fields.py paper.docx --to endnote -o paper_endnote.docx --fix fixes.json
+   uv run <skill>/scripts/cite_fields.py paper.docx --to zotero --style nature -o paper_zotero.docx --fix fixes.json
+   ```
+
+   Add `--no-space` when the journal prints citations as superscript numbers. If the
+   paper has an outline, run `outline.py sync` with the new file. Keep the
+   `[PMID:...]` version, which is the one that can still be checked.
+4. **The user finishes in Word:** choose the journal's style and click "Update
+   Citations and Bibliography" (EndNote tab), or keep Zotero open and click "Refresh"
+   (Zotero tab). Until then the citations show as "(Zou 2022)".
+5. **Report** the number of citations and papers, every `CHECK` line that is still
+   open, and what stayed text: books, websites and software without a PMID or DOI,
+   and `[cite]`. The user inserts those by hand in EndNote or Zotero.
+
+**Later changes** go into the converted file. Existing citations show as `[[1: ...]]`
+and survive edits (`word-revision.md`). Add new ones as `[PMID:...]`, then run
+`cite_fields.py` on that file again: it converts only the new ones, and the next
+update renumbers everything.

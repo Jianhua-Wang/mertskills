@@ -1,6 +1,6 @@
 ---
 name: paper-prose
-description: Write, revise, and check English scientific manuscripts (bioinformatics, statistical genetics, genomics) directly in Word, in the clear, calibrated style of Nature and Science papers and without AI tells. Plans each paper as a saved claim outline (a mind map from message to single claims) kept in step with the manuscript, revises .docx files with tracked changes, carries each change through the whole paper so sections stay consistent, and finds, inserts, and verifies references by PMID or DOI so no citation is invented or mismatched. Covers every section from title to figure legends, grammar, numbers and nomenclature, cover letters, and responses to reviewers. Use whenever the user asks to write, polish, edit, shorten, humanize, proofread, or check any part of a paper; add, find, or check citations; says the text sounds like AI or scored high on an AI detector; wants Chinese notes turned into paper English; or whenever you are about to write manuscript text as part of a larger task. Trigger even on terse requests such as "写论文", "润色", "去AI味", "降AI率", "改稿", "改语法", "改写这段", "加引用", "找文献", "查参考文献", "列大纲", "改大纲", "polish this".
+description: Write, revise, and check English scientific manuscripts (bioinformatics, statistical genetics, genomics) directly in Word, in the clear, calibrated style of Nature and Science papers and without AI tells. Plans each paper as a saved claim outline (a mind map from message to single claims) kept in step with the manuscript, revises .docx files with tracked changes, carries each change through the whole paper so sections stay consistent, and finds, inserts, and verifies references by PMID or DOI so no citation is invented or mismatched, then turns them into live EndNote or Zotero citations when asked. Covers every section from title to figure legends, grammar, numbers and nomenclature, cover letters, and responses to reviewers. Use whenever the user asks to write, polish, edit, shorten, humanize, proofread, or check any part of a paper; add, find, or check citations; says the text sounds like AI or scored high on an AI detector; wants Chinese notes turned into paper English; or whenever you are about to write manuscript text as part of a larger task. Trigger even on terse requests such as "写论文", "润色", "去AI味", "降AI率", "改稿", "改语法", "改写这段", "加引用", "找文献", "查参考文献", "转成 EndNote", "转成 Zotero", "统一插入文献", "列大纲", "改大纲", "polish this".
 ---
 
 # Paper Prose
@@ -10,7 +10,7 @@ Write for the reviewer and the reader: specific claims, visible evidence, plain 
 ## Guardrails
 
 1. **Never invent science.** No new numbers, sample sizes, P values, methods, or results. Leave a visible placeholder: `[N?]`, `[P?]`, `[detail?]`, `[cite]`.
-2. **Never cite from memory.** Every reference is retrieved, read, and checked against its sentence (`references/citations.md`).
+2. **Never cite from memory.** Every reference is retrieved, read, and checked against its sentence (`references/citations.md`). It stays `[PMID:...]` in the text until the user asks for EndNote or Zotero citations.
 3. **Keep the meaning.** If a claim looks wrong or too strong, flag it; don't silently change it.
 4. **No finding, no section.** If the point or the evidence is missing, ask one question or outline with placeholders. When writing up an analysis you just ran, take the argument from its results.
 5. **Keep manuscripts local.** Send no unpublished text to search engines, detectors, or other services. Literature searches use published concepts and identifiers only.
@@ -32,7 +32,7 @@ Follow the section names and order the manuscript or the user already has; this 
 |---|---|
 | `references/outline.md` | Before planning a paper or section, or changing any claim, result, or structure |
 | `references/word-revision.md` | Before creating or changing any Word file |
-| `references/citations.md` | Before adding, changing, or checking any citation |
+| `references/citations.md` | Before adding, changing, or checking any citation, or turning them into EndNote or Zotero citations |
 | `references/sections.md` | Before drafting or revising a whole section |
 | `references/language.md` | Whole sections, or when the script reports language problems: tense, grammar, Chinese-L1 traps, numbers, nomenclature |
 | `references/ai-tells.md` | Removing AI style from more than a paragraph or two |

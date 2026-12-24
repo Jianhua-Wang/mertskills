@@ -116,7 +116,11 @@ def manuscript(path: Path) -> list[Para]:
     out = []
     refs = False
     for i, p in enumerate(paras, 1):
-        text = re.sub(r"\[\[\d+: (.*?)\]\]", r"\1", W.to_markup(W.read_units(p))).strip()
+        units = W.read_units(p)
+        # a citation counts as the papers it cites, not as the number it happens to show
+        papers = {u.num: "; ".join(ids) for u in units if u.kind == "object" and (ids := W.cited(u.els))}
+        text = re.sub(r"\[\[(\d+): (.*?)\]\]", lambda m: f"[{papers[int(m[1])]}]" if int(m[1]) in papers else m[2],
+                      W.to_markup(units)).strip()
         if not text:
             continue
         style = W.style_name(doc, p)

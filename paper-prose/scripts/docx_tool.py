@@ -37,9 +37,11 @@ and the object stays untouched. Leaving one out is an error unless the edit says
 from __future__ import annotations
 
 import argparse
+import base64
 import copy
 import datetime as dt
 import difflib
+import html
 import json
 import re
 import sys
@@ -111,6 +113,38 @@ def object_label(els) -> str:
         if tag in names:
             return label
     return "field" if "fldChar" in names else "object"
+
+
+def cited_items(els) -> list[tuple[dict, object]]:
+    """({pmid, doi, name}, raw item) for each paper in an EndNote or Zotero citation field.
+    The raw item is Zotero's citationItem or EndNote's <Cite> element as text."""
+    code = "".join(n.text or "" for e in els for n in e.iter(qn("w:instrText")))
+    bare = lambda doi: re.sub(r"^(?:https?://(?:dx\.)?doi\.org/|doi:\s*)", "", str(doi or "").strip(), flags=re.I)
+    out = []
+    if "ZOTERO_ITEM" in code:
+        try:
+            data, _ = json.JSONDecoder().raw_decode(code[code.index("{"):])
+        except ValueError:
+            return []
+        for i in data.get("citationItems", []):
+            d = i.get("itemData", {})
+            out.append(({"pmid": str(d.get("PMID") or ""), "doi": bare(d.get("DOI")),
+                         "name": str(d.get("title") or i.get("id"))}, i))
+    elif "EN.CITE" in code:
+        data = b"".join(base64.b64decode(n.text or "") for e in els for n in e.iter(qn("w:fldData")))
+        xml = code + data.decode("utf-8", "ignore")                    # long citations are kept in fldData
+        for c in dict.fromkeys(re.findall(r"<Cite(?: [^>]*)?>.*?</Cite>", xml, re.S)):
+            get = lambda tag: html.unescape((re.findall(rf"<{tag}>(.*?)</{tag}>", c, re.S) or [""])[0]).strip()
+            pmid = get("accession-num")
+            out.append(({"pmid": pmid if pmid.isdigit() else "", "doi": bare(get("electronic-resource-num")),
+                         "name": f"{get('Author')} {get('Year')} #{get('RecNum')}"}, c))
+    return out
+
+
+def cited(els) -> list[str]:
+    """Papers in a citation field, whatever number it shows at the moment."""
+    return list(dict.fromkeys(f"PMID:{i['pmid']}" if i["pmid"] else f"DOI:{i['doi']}" if i["doi"] else i["name"]
+                              for i, _ in cited_items(els)))
 
 
 def read_units(p) -> list[Unit]:

@@ -6,7 +6,7 @@ talks. Each top-level folder is one skill with its own `SKILL.md`.
 | Skill | What it does |
 |---|---|
 | `figure-forge` | Publication-quality matplotlib figures: each panel's message decided before its chart, compact multi-panel layouts with aligned letters, colour-blind-checked palettes, automatic layout checks, and Manhattan and locus zoom plots with credible sets. |
-| `paper-prose` | Writes and revises English manuscripts directly in Word: a claim outline kept in step with the manuscript, Nature-style prose without AI tells, tracked changes kept consistent across the paper, and references verified by PMID or DOI. |
+| `paper-prose` | Writes and revises English manuscripts directly in Word: a claim outline kept in step with the manuscript, Nature-style prose without AI tells, tracked changes kept consistent across the paper, and references verified by PMID or DOI, then converted to live EndNote or Zotero citations on request. |
 | `peer-review` | Writes and checks peer-review reports, reviewer-form answers and Chinese thesis evaluations. |
 | `slide-studio` | Academic decks on one fixed template, brief or formal, built from a YAML spec, linted, rendered for QA, and delivered as Google Slides or PowerPoint. |
 

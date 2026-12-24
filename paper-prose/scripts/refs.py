@@ -73,6 +73,74 @@ def flat(el) -> str:
     return clean("".join(el.itertext())) if el is not None else ""
 
 
+def bare(s: str | None) -> str:
+    """Like clean, but inline tags leave no space: H<sub>2</sub>O is H2O."""
+    return clean(re.sub(r"</?(?:i|b|u|em|strong|su[bp]|scp|jats:[a-z-]+)\b[^>]*>", "", html.unescape(s or "")))
+
+
+def pubmed_csl(art) -> dict:
+    """The full bibliographic record as CSL JSON, plus the MEDLINE journal abbreviation."""
+    get = lambda path: (art.findtext(path) or "").strip()
+    authors = []
+    for a in art.findall("./MedlineCitation/Article/AuthorList/Author"):
+        if group := flat(a.find("CollectiveName")):
+            authors.append({"literal": group})
+        elif a.findtext("LastName"):
+            who = {"family": flat(a.find("LastName")),
+                   "given": flat(a.find("ForeName")) or flat(a.find("Initials"))}
+            if a.findtext("Suffix"):
+                who["suffix"] = flat(a.find("Suffix"))
+            authors.append(who)
+    year = get(".//JournalIssue/PubDate/Year") or get(".//JournalIssue/PubDate/MedlineDate")[:4]
+    pages = re.split(r"[,;]", get(".//MedlinePgn"))[0].strip()               # without "S1-3" or "discussion 9"
+    if m := re.fullmatch(r"([A-Za-z]*)(\d+)-([A-Za-z]*)(\d+)", pages):     # 129-43 is 129-143
+        pre, a, pre2, b = m.groups()
+        pages = f"{pre}{a}-{pre2 or pre}{a[:max(0, len(a) - len(b))]}{b}"
+    preprint = any(t.text == "Preprint" for t in art.findall(".//PublicationType"))
+    short = get("./MedlineCitation/MedlineJournalInfo/MedlineTA")
+    small = {"a", "an", "and", "for", "in", "of", "on", "the", "to"}
+    full = " ".join(w if n and w in small else w[:1].upper() + w[1:]
+                    for n, w in enumerate(get(".//Journal/Title").split(" : ")[0].split()))
+    return prune({
+        "type": "article" if preprint else "article-journal", "author": authors,
+        "title": flat(art.find(".//ArticleTitle")).rstrip(".").strip("[]"),
+        "container-title": full, "container-title-short": short, "journalAbbreviation": short,
+        "publisher": short if preprint else "", "issued": {"date-parts": [[int(year)]]} if year.isdigit() else {},
+        "volume": get(".//JournalIssue/Volume"), "issue": get(".//JournalIssue/Issue"),
+        "page": "" if preprint else pages,
+        "DOI": next((i.text for i in art.findall("./PubmedData/ArticleIdList/ArticleId")
+                     if i.get("IdType") == "doi"), ""),
+        "PMID": get("./MedlineCitation/PMID")})
+
+
+def crossref_csl(m: dict) -> dict:
+    first = lambda k: bare((m.get(k) or [""])[0])
+    kind = {"journal-article": "article-journal", "posted-content": "article", "book-chapter": "chapter",
+            "proceedings-article": "paper-conference", "dissertation": "thesis", "book": "book",
+            "monograph": "book", "edited-book": "book", "reference-book": "book", "report": "report",
+            "dataset": "dataset"}.get(m.get("type", ""), "document")
+    title, sub = first("title"), first("subtitle")
+    if sub and sub.lower() not in title.lower():
+        title += ": " + sub
+    server = bare((m.get("institution") or [{}])[0].get("name")) if kind == "article" else ""
+    when = m.get("published-print") or m.get("issued") or {}
+    year = (when.get("date-parts") or [[None]])[0][0]
+    return prune({
+        "type": kind, "title": title.rstrip("."),
+        "author": [prune({"family": bare(a["family"]), "given": bare(a.get("given")), "suffix": a.get("suffix", "")})
+                   if a.get("family") else {"literal": bare(a.get("name"))}
+                   for a in m.get("author", []) if a.get("family") or a.get("name")],
+        "container-title": first("container-title") or server,
+        "publisher": server or ("" if kind == "article-journal" else bare(m.get("publisher"))),
+        "issued": {"date-parts": [[year]]} if year else {},
+        "volume": m.get("volume", ""), "issue": m.get("issue", ""),
+        "page": m.get("page") or m.get("article-number") or "", "DOI": m.get("DOI", "")})
+
+
+def prune(d: dict) -> dict:
+    return {k: v for k, v in d.items() if v}
+
+
 def pubmed(pmids: list[str]) -> dict[str, dict]:
     out = {}
     for i in range(0, len(pmids), 100):
@@ -95,7 +163,10 @@ def pubmed(pmids: list[str]) -> dict[str, dict]:
                 "journal": art.findtext(".//Journal/ISOAbbreviation") or "",
                 "type": ", ".join(t for t in types if "Support" not in t),
                 "retracted": "Retracted Publication" in types,
-                "abstract": " ".join(flat(a) for a in art.findall(".//Abstract/AbstractText"))}
+                "abstract": " ".join(flat(a) for a in art.findall(".//Abstract/AbstractText")),
+                "source": "PubMed", "csl": pubmed_csl(art),
+                "published": next((f"PMID:{c.findtext('PMID')}" for c in art.findall(".//CommentsCorrections")
+                                   if c.get("RefType") == "UpdateIn" and c.findtext("PMID")), None)}
     return out
 
 
@@ -112,7 +183,9 @@ def by_doi(doi: str) -> dict | None:
                "type": m.get("subtype") or m.get("type", ""),
                "retracted": any(u.get("type") in ("retraction", "withdrawal", "removal")
                                 for u in m.get("updated-by", [])),
-               "abstract": clean(m.get("abstract"))}
+               "abstract": clean(m.get("abstract")), "source": "Crossref", "csl": crossref_csl(m),
+               "published": next((f"DOI:{x['id']}" for x in (m.get("relation") or {}).get("is-preprint-of", [])
+                                  if x.get("id-type") == "doi"), None)}
     else:
         body = fetch(f"https://api.datacite.org/dois/{q}")
         if body is None:
@@ -122,7 +195,16 @@ def by_doi(doi: str) -> dict | None:
                "authors": [c.get("familyName") or c.get("name", "") for c in a.get("creators", [])],
                "year": str(a.get("publicationYear") or ""), "journal": str(a.get("publisher") or ""),
                "type": (a.get("types") or {}).get("resourceTypeGeneral", ""), "retracted": False,
-               "abstract": clean((a.get("descriptions") or [{}])[0].get("description"))}
+               "abstract": clean((a.get("descriptions") or [{}])[0].get("description")),
+               "source": "DataCite", "published": None}
+        year = rec["year"]
+        rec["csl"] = prune({
+            "type": {"Dataset": "dataset", "Preprint": "article", "Text": "article", "Software": "software"}.get(
+                rec["type"], "document"), "title": rec["title"], "DOI": doi, "publisher": rec["journal"],
+            "container-title": rec["journal"] if rec["type"] in ("Preprint", "Text") else "",
+            "author": [prune({"family": c["familyName"], "given": c.get("givenName", "")}) if c.get("familyName")
+                       else {"literal": c.get("name", "")} for c in a.get("creators", [])],
+            "issued": {"date-parts": [[int(year)]]} if year.isdigit() else {}})
     try:                      # PubMed often has the abstract and PMCID that Crossref lacks
         hit = epmc(f'DOI:"{doi}"', 1)
     except Unavailable:
@@ -163,6 +245,19 @@ def parse_id(s: str) -> tuple[str, str] | None:
     if m := DOI_RX.match(s):
         return "DOI", m.group(1).rstrip(".,")
     return None
+
+
+def split_ids(inside: str) -> tuple[list[tuple[str, str]], list[str]]:
+    """The identifiers in one bracket, and whatever in it is not one."""
+    ids, malformed = [], []
+    for item in re.split(r"\s*[;,]\s*(?=PMID|DOI)", inside.strip(), flags=re.I):
+        # "PMID:1; 2" is two papers, but a DOI may itself end in ";2"
+        for part in re.split(r"\s*[;,]\s*", item) if item[:4].upper() == "PMID" else [item]:
+            if key := parse_id(part):
+                ids.append(key)
+            else:
+                malformed.append(part)
+    return ids, malformed
 
 
 def resolve(ids: list[tuple[str, str]]) -> dict[tuple[str, str], dict | None | str]:
@@ -254,11 +349,9 @@ def cmd_check(args) -> int:
         for s in re.split(r"(?<=[.!?])(?:(?=\x01)|\s+)(?=[A-Z\"\u201c])|(?<=[.!?]\x02)\s+", held):
             ids = []
             for n in re.findall(r"\x01(\d+)\x02", s):
-                for part in re.split(r"\s*[;,]\s*(?=(?:PMID|DOI|\d+\s*(?:[;,]|$)))", found[int(n)].strip(), flags=re.I):
-                    if key := parse_id(part):
-                        ids.append(key)
-                    else:
-                        malformed.append(part)
+                good, bad = split_ids(found[int(n)])
+                ids += good
+                malformed += bad
             if ids:
                 uses.append((re.sub(r"\x01(\d+)\x02", lambda m: f"[{found[int(m.group(1))]}]", s).strip(), ids))
     recs = resolve([i for _, ids in uses for i in ids])
